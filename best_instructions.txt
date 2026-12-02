@@ -1,0 +1,10 @@
+{
+  "rules": {
+    "average": "(a+b)/2",
+    "by how much": "d*(b-a)",
+    "change": "100*(b-a)/a",
+    "growth": "100*((b/a)**(1/n)-1)",
+    "ratio": "a/b",
+    "share": "100*(b/y-a/x)"
+  }
+}

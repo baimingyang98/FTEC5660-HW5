@@ -135,7 +135,44 @@ The loop first scores the plain instructions on the full check set. For each rou
 <!-- HW5_EXPERIMENT_START -->
 ### Public desk experiment
 
-The Colab notebook runs the unchanged course runner with a DeepSeek key and fills this section from the resulting artifacts.
+The final analyst answered **100/100 (100.0%)** public test questions correctly. [Per-question results](results.csv)
+
+![Public desk candidate and retained check accuracy by round](check_scores.png)
+
+| Round | Candidate check accuracy | Retained check accuracy | Decision |
+| ---: | ---: | ---: | :--- |
+| 0 | 41% | 41% | Baseline |
+| 1 | 100% | 100% | Kept |
+
+[Round history](history.csv)
+
+### Learned conventions
+
+[Final instructions](best_instructions.txt)
+
+- For change, growth, and by-how-much questions, `a` and `b` are the start and end values, `n` is the number of years between them, and `d` is the direction in the question.
+- For average, `a` and `b` are the named years' values and `c` is the intervening value when present.
+- For ratio, `a` is the first named row and `b` is the second. For share, `x` and `y` are the denominator values at the start and end.
+
+| Question type | Selected expression | Interpretation | Extractable learn matches | Example (computed vs desk) |
+| :--- | :--- | :--- | ---: | :--- |
+| average | `(a+b)/2` | Arithmetic mean of the two named values | 8/8 | L011: 793846 vs 793846 |
+| by how much | `d*(b-a)` | Amount in the direction stated in the question | 12/12 | L067: 613204 vs 613204 |
+| change | `100*(b-a)/a` | Total percent change using the signed starting value | 20/20 | L045: 2900 vs 2900 |
+| growth | `100*((b/a)**(1/n)-1)` | Compound annual growth rate in percent | 16/16 | L034: 175.206712 vs 175.2067 |
+| ratio | `a/b` | First named row divided by the second | 8/8 | L062: 8.82252682 vs 8.8225 |
+| share | `100*(b/y-a/x)` | End share minus start share in percentage points | 16/16 | L023: -35.320779 vs -35.3208 |
+
+The selected rules matched every extractable learn answer for the question types shown.
+
+Some alternative formulas matched the same number of learn answers as the selected rule (**by how much** with `abs(b-a)`, **change** with `100*(b-a)/abs(a)`, **ratio** with `a/abs(b)`). The available labels may leave their behavior on other inputs unresolved.
+
+### Test error analysis
+
+This run had no incorrect predictions on the 100-question public test set. The course's separate private desk supplies a test of transfer to different conventions.
+
+The check history, chart, and aggregate test score come from the saved Colab output. The per-question results were reconstructed using the final formulas and the course tables. For test questions T040 and T057, the live run used the language-model fallback because the footnote numbers were attached directly to the row labels. For the reconstruction, reading the cells from those rows gives `(43,295 + 96,878) / 2 = 70,086.5` and `(103.7 + 8.3) / 2 = 56`, respectively. Both values match the desk answers.
+
 <!-- HW5_EXPERIMENT_END -->
 
 ### Task 3 · Reflection
