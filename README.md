@@ -108,4 +108,42 @@ questions and the desks' answers were written for this course.
 
 ## Homework 5 solution
 
-(Write your report here: see the handout.)
+[Open the public-desk experiment in Colab](https://colab.research.google.com/github/baimingyang98/FTEC5660-HW5/blob/main/FTEC5660-HW5-Colab.ipynb). Add `DEEPSEEK_API_KEY` as a Colab secret and run the notebook to generate the report and submission files.
+
+### Task 2 · Method
+
+```mermaid
+flowchart LR
+    I[Initial analyst instructions] --> B[Measure baseline on check]
+    B --> L[Score current instructions on learn]
+    L --> E[Sample mistakes by question type]
+    H[Compare formula hypotheses on learn] --> O[Optimizer proposes one formula per type]
+    E --> O
+    O --> F[Validate formula syntax and learn support]
+    F --> C[Score candidate on all check questions]
+    C --> D{Strictly higher check accuracy?}
+    D -->|Yes| K[Keep candidate]
+    D -->|No| P[Retain incumbent]
+    K --> L
+    P --> E
+    K --> T[When stopped, score test once]
+    P --> T
+```
+
+The loop first scores the plain instructions on the full check set. For each round, it takes up to two mistakes per question type from the current version's learn results, includes the table and both answers, and gives those examples to the optimizer alongside ranked arithmetic hypotheses scored on extractable learn questions. The optimizer proposes a formula per type and is prompted to distinguish signs, scaling, percentage points, and annualization. A proposed formula must pass syntax validation and match at least as many extractable learn answers as the strongest preset hypothesis for its type. The loop evaluates the complete candidate on check and keeps it only if it answers more questions correctly. It stops after five rounds, two consecutive rejections, a perfect check score, a repeated candidate, or the time or call guard. For an unambiguous table lookup, the analyst computes the chosen formula with the course calculator. Otherwise it asks the course model for a numeric formula grounded in the report and uses its numeric answer if the expression cannot be evaluated.
+
+<!-- HW5_EXPERIMENT_START -->
+### Public desk experiment
+
+The Colab notebook runs the unchanged course runner with a DeepSeek key and fills this section from the resulting artifacts.
+<!-- HW5_EXPERIMENT_END -->
+
+### Task 3 · Reflection
+
+In financial analysis, I would give an AI agent responsibility for producing a traceable calculation and keep responsibility for deciding what the calculation means. Before running the agent, I would write down the question, the units, and which decisions require my approval. I would ask the agent to show the cells and formula behind each answer so that I could verify the work or redo it independently.
+
+I would also protect time to think before consulting the agent. For an unfamiliar table, I would solve one representative question by hand, then compare my reasoning with the agent's. If we disagree, I would check each operand, the denominator, and the sign. I would keep a short record of why we chose an interpretation. This habit would help me notice when a fluent answer conceals a weak assumption, including an assumption I introduced myself.
+
+I would make consequential automation easy to interrupt and reverse. An agent could draft a research note and flag low-confidence results. A named reviewer would decide whether the evidence warrants publishing it and could restore the previous version. I would measure success partly by how readily a colleague could understand, challenge, and reproduce the analysis without the agent.
+
+Building this kind of agent gives me a way to practice revising my own beliefs. I would state what evidence would change my mind, look for a case where my preferred rule fails, and judge the result against a standard I set beforehand. I would use the same habit when reviewing a colleague's work. A correction should identify the specific decision to revisit and give the other person enough information to make that decision themselves.
